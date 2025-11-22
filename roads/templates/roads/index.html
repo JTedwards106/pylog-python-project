@@ -1,0 +1,67 @@
+{% extends 'roads/base.html' %}
+
+{% block title %}Home - Rural Road Network{% endblock %}
+
+{% block content %}
+<h2 style="color: #333; margin-bottom: 20px;">Welcome to the Rural Road Network System</h2>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 30px;">
+    <div class="card" style="border-left-color: #28a745;">
+        <h3 style="color: #28a745; margin-bottom: 15px;">🗺️ Find Path</h3>
+        <p style="margin-bottom: 15px; color: #666;">
+            Find the shortest or most efficient route between two locations using advanced pathfinding algorithms.
+        </p>
+        <a href="{% url 'roads:find_path' %}" class="btn" style="display: inline-block; text-decoration: none;">
+            Start Searching
+        </a>
+    </div>
+
+    <div class="card" style="border-left-color: #17a2b8;">
+        <h3 style="color: #17a2b8; margin-bottom: 15px;">📋 View All Roads</h3>
+        <p style="margin-bottom: 15px; color: #666;">
+            Browse the complete road network database with details on distance, type, and status.
+        </p>
+        <a href="{% url 'roads:list_roads' %}" class="btn" style="display: inline-block; text-decoration: none; background: #17a2b8;">
+            View Roads
+        </a>
+    </div>
+
+    <div class="card" style="border-left-color: #ffc107;">
+        <h3 style="color: #e0a800; margin-bottom: 15px;">➕ Add New Road</h3>
+        <p style="margin-bottom: 15px; color: #666;">
+            Add new roads to the network with distance, type, and status information.
+        </p>
+        <a href="{% url 'roads:add_road' %}" class="btn" style="display: inline-block; text-decoration: none; background: #ffc107; color: #333;">
+            Add Road
+        </a>
+    </div>
+
+    <div class="card" style="border-left-color: #dc3545;">
+        <h3 style="color: #dc3545; margin-bottom: 15px;">🔄 Update Road Status</h3>
+        <p style="margin-bottom: 15px; color: #666;">
+            Update road conditions for blocked roads, repairs, or seasonal changes.
+        </p>
+        <a href="{% url 'roads:update_status' %}" class="btn" style="display: inline-block; text-decoration: none; background: #dc3545;">
+            Update Status
+        </a>
+    </div>
+</div>
+
+<div style="margin-top: 40px; padding: 20px; background: #e9ecef; border-radius: 8px;">
+    <h3 style="color: #333; margin-bottom: 15px;">System Features</h3>
+    <ul style="list-style: none; padding-left: 0;">
+        <li style="padding: 10px 0; border-bottom: 1px solid #ddd;">
+            <strong>Multiple Algorithms:</strong> Dijkstra, BFS, DFS, and A* pathfinding
+        </li>
+        <li style="padding: 10px 0; border-bottom: 1px solid #ddd;">
+            <strong>Smart Routing:</strong> Avoid unpaved roads, potholes, and closed routes
+        </li>
+        <li style="padding: 10px 0; border-bottom: 1px solid #ddd;">
+            <strong>Real-time Updates:</strong> Dynamic road status management
+        </li>
+        <li style="padding: 10px 0;">
+            <strong>AI-Powered:</strong> Prolog-based logic for intelligent route planning
+        </li>
+    </ul>
+</div>
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends 'roads/base.html' %}
+
+{% block title %}Update Road Status - Rural Road Network{% endblock %}
+
+{% block content %}
+<h2 style="color: #333; margin-bottom: 20px;">🔄 Update Road Status</h2>
+
+<div id="alert-container"></div>
+
+<form id="updateStatusForm">
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div class="form-group">
+            <label for="source">Source Location</label>
+            <input type="text" id="source" name="source" placeholder="e.g., silverstone_basic" required>
+        </div>
+
+        <div class="form-group">
+            <label for="destination">Destination Location</label>
+            <input type="text" id="destination" name="destination" placeholder="e.g., portmore_pines" required>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="status">New Road Status</label>
+        <select id="status" name="status" required>
+            <option value="">-- Select Status --</option>
+            <option value="open">Open</option>
+            <option value="closed">Closed</option>
+        </select>
+    </div>
+
+    <div style="display: flex; gap: 10px; margin-top: 10px;">
+        <button type="submit" class="btn">Update Status</button>
+        <button type="reset" class="btn btn-secondary">Clear Form</button>
+    </div>
+</form>
+
+<div style="margin-top: 30px; padding: 20px; background: #d1ecf1; border-left: 4px solid #17a2b8; border-radius: 5px;">
+    <h4 style="color: #0c5460; margin-bottom: 10px;">ℹ️ Common Use Cases:</h4>
+    <ul style="color: #0c5460; padding-left: 20px;">
+        <li><strong>Road Maintenance:</strong> Close roads during repair work</li>
+        <li><strong>Weather Events:</strong> Close roads affected by flooding or landslides</li>
+        <li><strong>Seasonal Access:</strong> Update status for seasonal roads</li>
+        <li><strong>Emergency Repairs:</strong> Mark roads as closed for emergency work</li>
+        <li><strong>Reopening:</strong> Change status back to open when work is complete</li>
+    </ul>
+</div>
+
+<div style="margin-top: 20px; padding: 20px; background: #fff3cd; border-left: 4px solid #ffc107; border-radius: 5px;">
+    <h4 style="color: #856404; margin-bottom: 10px;">⚠️ Important Notes:</h4>
+    <ul style="color: #856404; padding-left: 20px;">
+        <li>Location names must match existing roads exactly</li>
+        <li>Use underscores for multi-word locations (e.g., "montego_bay")</li>
+        <li>Updates affect pathfinding immediately</li>
+        <li>Closed roads will be avoided in route calculations</li>
+    </ul>
+</div>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+// Function to get CSRF token from cookies
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+document.getElementById('updateStatusForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const alertContainer = document.getElementById('alert-container');
+    alertContainer.innerHTML = '<div class="alert" style="background: #cfe2ff; color: #084298;">🔄 Updating status...</div>';
+    
+    const formData = {
+        source: document.getElementById('source').value,
+        destination: document.getElementById('destination').value,
+        status: document.getElementById('status').value
+    };
+    
+    try {
+        const response = await fetch('{% url "roads:update_status" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken'),
+            },
+            body: JSON.stringify(formData)
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            alertContainer.innerHTML = 
+                '<div class="alert alert-success">✅ ' + data.message + '</div>';
+            document.getElementById('updateStatusForm').reset();
+            
+            // Scroll to top to see message
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+            alertContainer.innerHTML = 
+                '<div class="alert alert-error">❌ ' + data.error + '</div>';
+        }
+    } catch (error) {
+        alertContainer.innerHTML = 
+            '<div class="alert alert-error">❌ Error: ' + error.message + '</div>';
+    }
+});
+</script>
+{% endblock %}

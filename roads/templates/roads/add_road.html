@@ -1,0 +1,127 @@
+{% extends 'roads/base.html' %}
+
+{% block title %}Add Road - Rural Road Network{% endblock %}
+
+{% block content %}
+<h2 style="color: #333; margin-bottom: 20px;">➕ Add New Road</h2>
+
+<div id="alert-container"></div>
+
+<form id="addRoadForm">
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div class="form-group">
+            <label for="source">Source Location</label>
+            <input type="text" id="source" name="source" placeholder="e.g., silverstone_basic" required>
+        </div>
+
+        <div class="form-group">
+            <label for="destination">Destination Location</label>
+            <input type="text" id="destination" name="destination" placeholder="e.g., portmore_pines" required>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="distance">Distance (kilometers)</label>
+        <input type="number" id="distance" name="distance" placeholder="e.g., 35" step="0.1" min="0.1" required>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div class="form-group">
+            <label for="road_type">Road Type</label>
+            <select id="road_type" name="road_type" required>
+                <option value="paved">Paved</option>
+                <option value="unpaved">Unpaved</option>
+                <option value="broken_cisterns">Broken Cisterns</option>
+                <option value="deep_potholes">Deep Potholes</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="status">Road Status</label>
+            <select id="status" name="status" required>
+                <option value="open">Open</option>
+                <option value="closed">Closed</option>
+            </select>
+        </div>
+    </div>
+
+    <div style="display: flex; gap: 10px; margin-top: 10px;">
+        <button type="submit" class="btn">Add Road</button>
+        <button type="reset" class="btn btn-secondary">Clear Form</button>
+    </div>
+</form>
+
+<div style="margin-top: 30px; padding: 20px; background: #fff3cd; border-left: 4px solid #ffc107; border-radius: 5px;">
+    <h4 style="color: #856404; margin-bottom: 10px;">💡 Tips:</h4>
+    <ul style="color: #856404; padding-left: 20px;">
+        <li>Location names will be automatically formatted (spaces to underscores, lowercase)</li>
+        <li>Distance should be in kilometers</li>
+        <li>Roads are bidirectional by default</li>
+        <li>Make sure locations use consistent naming</li>
+    </ul>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Function to get CSRF token from cookies
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+document.getElementById('addRoadForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const alertContainer = document.getElementById('alert-container');
+    alertContainer.innerHTML = '<div class="alert" style="background: #cfe2ff; color: #084298;">📝 Adding road...</div>';
+    
+    const formData = {
+        source: document.getElementById('source').value,
+        destination: document.getElementById('destination').value,
+        distance: parseFloat(document.getElementById('distance').value),
+        road_type: document.getElementById('road_type').value,
+        status: document.getElementById('status').value
+    };
+    
+    try {
+        const response = await fetch('{% url "roads:add_road" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken'),
+            },
+            body: JSON.stringify(formData)
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            alertContainer.innerHTML = 
+                '<div class="alert alert-success">✅ ' + data.message + '</div>';
+            document.getElementById('addRoadForm').reset();
+            
+            // Scroll to top to see message
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+            alertContainer.innerHTML = 
+                '<div class="alert alert-error">❌ ' + data.error + '</div>';
+        }
+    } catch (error) {
+        alertContainer.innerHTML = 
+            '<div class="alert alert-error">❌ Error: ' + error.message + '</div>';
+    }
+});
+</script>
+{% endblock %}

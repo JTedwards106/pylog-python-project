@@ -20,7 +20,7 @@ class RoadNetworkSystem:
     def find_path(self, start, end, algorithm="dijkstra", criteria="shortest_distance"):
         """Find path between two locations using specified algorithm and criteria"""
         try:
-            # Query Prolog
+            # Query Prolog (no quotes needed for lowercase atoms)
             query = f"find_path({start}, {end}, {algorithm}, {criteria}, Path, Distance)"
             results = list(self.prolog.query(query))
             
